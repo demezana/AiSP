@@ -1,0 +1,260 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+
+struct Cvor {
+    int broj;
+    struct Cvor* sljedeci;
+};
+
+struct Cvor* vrh = NULL;
+int kapacitet;
+int brojElemenata = 0;
+
+void pushStog() {
+    if (brojElemenata == kapacitet) {
+        printf("Stog je pun!\n");
+        return;
+    }
+
+    struct Cvor* novi = malloc(sizeof(struct Cvor));
+
+    if (novi == NULL) {
+        printf("Greska pri alokaciji!\n");
+        return;
+    }
+
+    novi->broj = rand() % 91 + 10;
+
+    if (vrh == NULL) {
+        novi->sljedeci = novi;
+        vrh = novi;
+    }
+    else {
+        struct Cvor* zadnji = vrh;
+
+        while (zadnji->sljedeci != vrh)
+            zadnji = zadnji->sljedeci;
+
+        novi->sljedeci = vrh;
+        zadnji->sljedeci = novi;
+        vrh = novi;
+    }
+
+    brojElemenata++;
+
+    printf("Dodano: %d\n", novi->broj);
+}
+
+void popStog() {
+    if (vrh == NULL) {
+        printf("Stog je prazan!\n");
+        return;
+    }
+
+    struct Cvor* pom = vrh;
+
+    if (vrh->sljedeci == vrh) {
+        vrh = NULL;
+    }
+    else {
+        struct Cvor* zadnji = vrh;
+
+        while (zadnji->sljedeci != vrh)
+            zadnji = zadnji->sljedeci;
+
+        vrh = vrh->sljedeci;
+        zadnji->sljedeci = vrh;
+    }
+
+    printf("Uklonjeno: %d\n", pom->broj);
+
+    free(pom);
+    brojElemenata--;
+}
+
+void ispisStog() {
+    if (vrh == NULL) {
+        printf("Stog je prazan!\n");
+        return;
+    }
+
+    struct Cvor* pom = vrh;
+
+    printf("Stog: ");
+
+    do {
+        printf("%d ", pom->broj);
+        pom = pom->sljedeci;
+    } while (pom != vrh);
+
+    printf("\n");
+}
+
+
+struct CvorPrioritet {
+    int broj;
+    int prioritet;
+    struct CvorPrioritet* sljedeci;
+};
+
+struct CvorPrioritet* pocetak = NULL;
+
+void pushRed() {
+    struct CvorPrioritet* novi;
+
+    novi = malloc(sizeof(struct CvorPrioritet));
+
+    if (novi == NULL) {
+        printf("Greska pri alokaciji!\n");
+        return;
+    }
+
+    novi->broj = rand() % 91 + 10;
+    novi->prioritet = rand() % 5 + 1;
+    novi->sljedeci = NULL;
+
+    if (pocetak == NULL ||
+        novi->prioritet > pocetak->prioritet) {
+
+        novi->sljedeci = pocetak;
+        pocetak = novi;
+
+    }
+    else {
+        struct CvorPrioritet* pom = pocetak;
+
+        while (pom->sljedeci != NULL &&
+            pom->sljedeci->prioritet >= novi->prioritet) {
+
+            pom = pom->sljedeci;
+        }
+
+        novi->sljedeci = pom->sljedeci;
+        pom->sljedeci = novi;
+    }
+
+    printf("Dodano: %d | Prioritet: %d\n",
+        novi->broj, novi->prioritet);
+}
+
+void popRed() {
+    if (pocetak == NULL) {
+        printf("Red je prazan!\n");
+        return;
+    }
+
+    struct CvorPrioritet* pom = pocetak;
+
+    printf("Uklonjeno: %d | Prioritet: %d\n",
+        pom->broj, pom->prioritet);
+
+    pocetak = pocetak->sljedeci;
+
+    free(pom);
+}
+
+void ispisRed() {
+    if (pocetak == NULL) {
+        printf("Red je prazan!\n");
+        return;
+    }
+
+    struct CvorPrioritet* pom = pocetak;
+
+    printf("\nRed s prioritetom:\n");
+
+    while (pom != NULL) {
+        printf("Broj: %d | Prioritet: %d\n",
+            pom->broj, pom->prioritet);
+
+        pom = pom->sljedeci;
+    }
+}
+
+
+int main() {
+    srand(time(NULL));
+
+    int izbor, odabir;
+
+    do {
+        printf("\n========== GLAVNI IZBORNIK ==========\n");
+        printf("1 - Cirkularni stog\n");
+        printf("2 - Red s prioritetom\n");
+        printf("0 - Izlaz\n");
+        printf("Odabir: ");
+        scanf("%d", &odabir);
+
+        if (odabir == 1) {
+
+            printf("Unesite kapacitet stoga: ");
+            scanf("%d", &kapacitet);
+
+            if (kapacitet <= 0) {
+                printf("Kapacitet mora biti veci od 0!\n");
+                continue;
+            }
+
+            do {
+                printf("\n===== CIRKULARNI STOG =====\n");
+                printf("1 - PUSH\n");
+                printf("2 - POP\n");
+                printf("3 - ISPIS\n");
+                printf("0 - Povratak\n");
+                printf("Odabir: ");
+                scanf("%d", &izbor);
+
+                switch (izbor) {
+                case 1: pushStog(); break;
+                case 2: popStog(); break;
+                case 3: ispisStog(); break;
+                case 0: break;
+                default:
+                    printf("Neispravan odabir!\n");
+                }
+
+            } while (izbor != 0);
+
+            while (vrh != NULL)
+                popStog();
+
+        }
+        else if (odabir == 2) {
+
+            do {
+                printf("\n===== RED S PRIORITETOM =====\n");
+                printf("1 - PUSH\n");
+                printf("2 - POP\n");
+                printf("3 - ISPIS\n");
+                printf("0 - Povratak\n");
+                printf("Odabir: ");
+                scanf("%d", &izbor);
+
+                switch (izbor) {
+                case 1: pushRed(); break;
+                case 2: popRed(); break;
+                case 3: ispisRed(); break;
+                case 0: break;
+                default:
+                    printf("Neispravan odabir!\n");
+                }
+
+            } while (izbor != 0);
+
+            while (pocetak != NULL)
+                popRed();
+
+        }
+        else if (odabir != 0) {
+            printf("Neispravan odabir!\n");
+        }
+
+    } while (odabir != 0);
+
+    printf("Kraj programa!\n");
+
+    return 0;
+}
