@@ -1,0 +1,77 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+struct Cvor {
+    int broj;
+    struct Cvor *sljedeci;
+};
+
+struct Cvor *vrh = NULL;
+
+void push() {
+    struct Cvor *novi;
+    novi = (struct Cvor*)malloc(sizeof(struct Cvor));
+
+    novi->broj = rand() % 91 + 10;
+    novi->sljedeci = vrh;
+    vrh = novi;
+
+    printf("Dodano: %d\n", novi->broj);
+}
+
+void pop() {
+    if (vrh == NULL) {
+        printf("Stog je prazan!\n");
+        return;
+    }
+
+    struct Cvor *pom = vrh;
+    printf("Uklonjeno: %d\n", vrh->broj);
+
+    vrh = vrh->sljedeci;
+    free(pom);
+}
+
+void ispis() {
+    struct Cvor *pom = vrh;
+
+    printf("Stog: ");
+
+    while (pom != NULL) {
+        printf("%d ", pom->broj);
+        pom = pom->sljedeci;
+    }
+
+    printf("\n");
+}
+
+int main() {
+    srand(time(NULL));
+
+    int izbor;
+
+    do {
+        printf("\n1 - PUSH");
+        printf("\n2 - POP");
+        printf("\n3 - ISPIS");
+        printf("\n0 - IZLAZ");
+        printf("\nOdabir: ");
+        scanf("%d", &izbor);
+
+        switch (izbor) {
+            case 1: push(); break;
+            case 2: pop(); break;
+            case 3: ispis(); break;
+            case 0: break;
+            default: printf("Neispravan odabir!\n");
+        }
+
+    } while (izbor != 0);
+
+    while (vrh != NULL)
+        pop();
+
+    return 0;
+}
